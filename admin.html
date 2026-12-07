@@ -362,6 +362,31 @@
       box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
     }
 
+    .input-with-clear {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+
+    .input-with-clear input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .btn-clear {
+      flex-shrink: 0;
+      padding: 0 11px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+    }
+
+    .btn-clear:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
     /* Date Item Cards */
     .dates-container {
       display: flex;
@@ -1008,18 +1033,27 @@
               </div>
               <div class="field">
                 <label>Start Date (leave blank for TBD)</label>
-                <input type="date" data-field="date" data-idx="${idx}" value="${escapeHtml(item.date)}" />
+                <div class="input-with-clear">
+                  <input type="date" data-field="date" data-idx="${idx}" value="${escapeHtml(item.date)}" />
+                  <button type="button" class="btn-clear" data-action="clear-field" data-idx="${idx}" data-field="date" title="Clear start date">Clear</button>
+                </div>
               </div>
               <div class="field">
                 <label>Time (optional)</label>
-                <input type="time" data-field="time" data-idx="${idx}" value="${escapeHtml(item.time)}" />
+                <div class="input-with-clear">
+                  <input type="time" data-field="time" data-idx="${idx}" value="${escapeHtml(item.time)}" />
+                  <button type="button" class="btn-clear" data-action="clear-field" data-idx="${idx}" data-field="time" title="Clear time">Clear</button>
+                </div>
               </div>
             </div>
 
             <div class="grid-2">
               <div class="field">
                 <label>End / Expiry Date (optional)</label>
-                <input type="date" data-field="endDate" data-idx="${idx}" value="${escapeHtml(item.endDate || '')}" />
+                <div class="input-with-clear">
+                  <input type="date" data-field="endDate" data-idx="${idx}" value="${escapeHtml(item.endDate || '')}" />
+                  <button type="button" class="btn-clear" data-action="clear-field" data-idx="${idx}" data-field="endDate" title="Clear end date">Clear</button>
+                </div>
               </div>
               <div class="field">
                 <label>End Date Label</label>
@@ -1321,6 +1355,14 @@
         addTagToDate(idx, btn.dataset.text, btn.dataset.color);
       } else if (action === 'add-custom-tag') {
         addCustomTag(idx);
+      } else if (action === 'clear-field') {
+        const field = btn.dataset.field;
+        if (field && state.dates[idx]) {
+          state.dates[idx][field] = '';
+          const inputEl = datesContainer.querySelector(`input[data-field="${field}"][data-idx="${idx}"]`);
+          if (inputEl) inputEl.value = '';
+          saveLocal();
+        }
       } else if (action === 'remove-tag') {
         const tagIdx = Number(btn.dataset.tagIdx);
         if (state.dates[idx] && Array.isArray(state.dates[idx].tags)) {
