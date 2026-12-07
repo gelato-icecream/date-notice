@@ -1,36 +1,19 @@
 {
-  "title": "Gift Date",
+  "title": "Dates",
   "subtitle": "Upcoming schedule and status updates",
-  "adminPasswordHash": "",
-  "updatedAt": "2026-12-07T02:31:00.000Z",
+  "adminPasswordHash": "8e3330aeb5e96211f56a9521e80ab8b0a841921b73bc64131abee2701dff81eb",
+  "updatedAt": "2026-12-07T03:04:46.958Z",
   "dates": [
     {
-      "id": "evt-1",
-      "label": "Gift Reveal",
-      "date": "2026-12-20",
-      "time": "18:00",
-      "note": "Check back here for any schedule changes.",
-      "tags": [
-        {
-          "text": "On Time",
-          "color": "green"
-        }
-      ]
-    },
-    {
-      "id": "evt-2",
-      "label": "Main Event",
-      "date": "2026-12-25",
+      "id": "evt-1796612465523-yvs1",
+      "label": "Christmas presents",
+      "date": "",
       "time": "",
-      "note": "",
+      "note": "The starting date may vary (range: 27/12/2026 - 5/1/2027)",
       "tags": [
         {
           "text": "On Time",
           "color": "green"
-        },
-        {
-          "text": "Save the date!",
-          "color": "blue"
         }
       ]
     }
