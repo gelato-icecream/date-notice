@@ -15,11 +15,82 @@
       --text: #0f172a;
       --text-muted: #64748b;
       --border: #e2e8f0;
+      --border-hover: #cbd5e1;
       --accent: #4f46e5;
       --accent-soft: #eef2ff;
+      --note-bg: #f8fafc;
+      --note-text: #334155;
+      --note-border: #cbd5e1;
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
       --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-subtle: #1c2842;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #24324d;
+      --border-hover: #3b4f75;
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --note-bg: #0f172a;
+      --note-text: #cbd5e1;
+      --note-border: #334155;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    [data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(14, 165, 233, 0.1), transparent 38%),
+        var(--bg);
+    }
+
+    [data-theme="dark"] .date-badge-month {
+      background: #4f46e5;
+    }
+
+    [data-theme="dark"] .tag-green { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    [data-theme="dark"] .tag-red { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    [data-theme="dark"] .tag-amber { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    [data-theme="dark"] .tag-blue { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+    [data-theme="dark"] .tag-purple { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+    [data-theme="dark"] .tag-gray { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+
+    [data-theme="dark"] .modal-input {
+      background: #0f172a;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-hover);
     }
 
     * {
@@ -164,7 +235,7 @@
     .date-card:hover {
       transform: translateY(-2px);
       box-shadow: var(--shadow-md);
-      border-color: #cbd5e1;
+      border-color: var(--border-hover);
     }
 
     .date-card.is-past {
@@ -263,9 +334,9 @@
     .date-note {
       margin-top: 10px;
       font-size: 0.93rem;
-      color: #334155;
-      background: #f8fafc;
-      border-left: 3px solid #cbd5e1;
+      color: var(--note-text);
+      background: var(--note-bg);
+      border-left: 3px solid var(--note-border);
       padding: 8px 12px;
       border-radius: 0 8px 8px 0;
       word-break: break-word;
@@ -499,6 +570,7 @@
   </style>
 </head>
 <body>
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme"></button>
   <main class="container">
     <header>
       <div class="eyebrow">Event Schedule</div>
@@ -530,8 +602,22 @@
 
   <script>
     const STORAGE_KEY = 'event_dates_data_v1';
+    const THEME_KEY = 'event_dates_theme_v1';
     const UNLOCK_SESSION_KEY = 'event_dates_admin_unlocked_hash';
     let currentPasswordHash = '';
+
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggleBtn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    }
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+    applyTheme(savedTheme);
+    themeToggleBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    });
 
     const DEFAULT_DATA = {
       title: 'Gift Date',
