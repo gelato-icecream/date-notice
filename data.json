@@ -1,0 +1,38 @@
+{
+  "title": "Gift Date",
+  "subtitle": "Upcoming schedule and status updates",
+  "adminPasswordHash": "",
+  "updatedAt": "2026-12-07T02:31:00.000Z",
+  "dates": [
+    {
+      "id": "evt-1",
+      "label": "Gift Reveal",
+      "date": "2026-12-20",
+      "time": "18:00",
+      "note": "Check back here for any schedule changes.",
+      "tags": [
+        {
+          "text": "On Time",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "id": "evt-2",
+      "label": "Main Event",
+      "date": "2026-12-25",
+      "time": "",
+      "note": "",
+      "tags": [
+        {
+          "text": "On Time",
+          "color": "green"
+        },
+        {
+          "text": "Save the date!",
+          "color": "blue"
+        }
+      ]
+    }
+  ]
+}

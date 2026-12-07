@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Date</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(79, 70, 229, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(14, 165, 233, 0.07), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-inline: auto;
+    }
+
+    /* Next Up Highlight */
+    .next-banner {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #6366f1 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 14px 30px -10px rgba(79, 70, 229, 0.45);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .next-banner-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .next-banner-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .next-banner-date {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .countdown-pill {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 10px 18px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 118px;
+    }
+
+    .countdown-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .countdown-unit {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* Date Cards */
+    .dates-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .date-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .date-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+    }
+
+    .date-card.is-past {
+      opacity: 0.72;
+    }
+
+    .date-badge {
+      flex-shrink: 0;
+      width: 74px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .date-badge-month {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 6px;
+    }
+
+    .date-card.is-past .date-badge-month {
+      background: #94a3b8;
+    }
+
+    .date-badge-day {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.15;
+      padding-top: 6px;
+      color: var(--text);
+    }
+
+    .date-badge-year {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-bottom: 7px;
+    }
+
+    .date-badge.is-tbd {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 82px;
+    }
+
+    .date-badge.is-tbd .date-badge-day {
+      font-size: 1.1rem;
+      padding: 0;
+      color: var(--text-muted);
+    }
+
+    .date-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-label {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .relative-time {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .date-card.is-past .relative-time {
+      color: var(--text-muted);
+    }
+
+    .date-meta {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .date-note {
+      margin-top: 10px;
+      font-size: 0.93rem;
+      color: #334155;
+      background: #f8fafc;
+      border-left: 3px solid #cbd5e1;
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      word-break: break-word;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      line-height: 1.3;
+    }
+
+    .tag-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .tag-green {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+
+    .tag-red {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .tag-amber {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .tag-blue {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+
+    .tag-purple {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
+    }
+
+    .tag-gray {
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .empty-state {
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+
+    footer a:hover {
+      color: var(--accent);
+    }
+
+    /* Password Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .modal-error {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #dc2626;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .modal-btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .modal-btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .modal-btn-primary:hover {
+      background: #4338ca;
+      border-color: #4338ca;
+    }
+
+    @media (max-width: 540px) {
+      .container {
+        padding: 32px 16px 48px;
+      }
+      .date-card {
+        flex-direction: column;
+        gap: 14px;
+      }
+      .date-badge {
+        display: flex;
+        align-items: center;
+        width: auto;
+        border-radius: 10px;
+      }
+      .date-badge-month {
+        padding: 6px 10px;
+      }
+      .date-badge-day {
+        font-size: 1.1rem;
+        padding: 0 8px;
+      }
+      .date-badge-year {
+        padding: 0 10px 0 0;
+      }
+      .next-banner {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">Event Schedule</div>
+      <h1 id="page-title">Gift Date</h1>
+      <p class="subtitle" id="page-subtitle"></p>
+    </header>
+
+    <section id="next-banner-slot"></section>
+    <section id="dates-list" class="dates-list" aria-live="polite"></section>
+
+    <footer>
+      <span id="last-updated">Loading schedule...</span>
+      <a href="admin.html" id="admin-link">Admin Panel &rarr;</a>
+    </footer>
+  </main>
+
+  <div id="pw-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title">
+    <form id="pw-form" class="modal-card">
+      <h2 id="pw-modal-title" class="modal-title">Admin Password</h2>
+      <p class="modal-desc">Enter the admin password to open the Admin Panel.</p>
+      <input id="pw-input" class="modal-input" type="password" placeholder="Enter password" autocomplete="current-password" required />
+      <div id="pw-error" class="modal-error" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button type="button" id="pw-cancel" class="modal-btn">Cancel</button>
+        <button type="submit" class="modal-btn modal-btn-primary">Unlock</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'event_dates_data_v1';
+    const UNLOCK_SESSION_KEY = 'event_dates_admin_unlocked_hash';
+    let currentPasswordHash = '';
+
+    const DEFAULT_DATA = {
+      title: 'Gift Date',
+      subtitle: 'Upcoming schedule and status updates',
+      updatedAt: new Date().toISOString(),
+      dates: [
+        {
+          id: 'evt-1',
+          label: 'Gift Reveal',
+          date: '2026-12-20',
+          time: '18:00',
+          note: 'Check back here for any schedule changes.',
+          tags: [{ text: 'On Time', color: 'green' }]
+        }
+      ]
+    };
+
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const VALID_COLORS = new Set(['green', 'red', 'amber', 'blue', 'purple', 'gray']);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseLocalDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatTime(timeStr) {
+      if (!timeStr || !/^\d{2}:\d{2}/.test(timeStr)) return '';
+      const [h, m] = timeStr.split(':').map(Number);
+      const dt = new Date(2000, 0, 1, h, m);
+      return dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function getDayDiff(dateObj) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatRelative(diffDays) {
+      if (diffDays === 0) return 'Today';
+      if (diffDays === 1) return 'Tomorrow';
+      if (diffDays === -1) return 'Yesterday';
+      if (diffDays > 1) return `In ${diffDays} days`;
+      return `${Math.abs(diffDays)} days ago`;
+    }
+
+    function render(data) {
+      const safeData = data && typeof data === 'object' ? data : DEFAULT_DATA;
+      currentPasswordHash = typeof safeData.adminPasswordHash === 'string' ? safeData.adminPasswordHash : '';
+      const title = (safeData.title || 'Event Schedule').trim();
+      const subtitle = (safeData.subtitle || '').trim();
+      const dates = Array.isArray(safeData.dates) ? safeData.dates : [];
+
+      document.title = title;
+      document.getElementById('page-title').textContent = title;
+
+      const subtitleEl = document.getElementById('page-subtitle');
+      subtitleEl.textContent = subtitle;
+      subtitleEl.style.display = subtitle ? 'block' : 'none';
+
+      // Find nearest upcoming event for the highlight banner
+      const upcoming = dates
+        .map((item) => ({ item, parsed: parseLocalDate(item.date) }))
+        .filter((x) => x.parsed && getDayDiff(x.parsed) >= 0)
+        .sort((a, b) => a.parsed - b.parsed);
+
+      const bannerSlot = document.getElementById('next-banner-slot');
+      if (upcoming.length > 0) {
+        const next = upcoming[0];
+        const diff = getDayDiff(next.parsed);
+        const fullDate = next.parsed.toLocaleDateString([], {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+        const timeFormatted = formatTime(next.item.time);
+        const countdownVal = diff === 0 ? 'Today' : diff === 1 ? '1' : String(diff);
+        const countdownUnit = diff === 0 ? 'Happening now' : diff === 1 ? 'Day left' : 'Days left';
+
+        bannerSlot.innerHTML = `
+          <div class="next-banner">
+            <div>
+              <div class="next-banner-label">Next Upcoming Date</div>
+              <div class="next-banner-title">${escapeHtml(next.item.label || 'Upcoming Event')}</div>
+              <div class="next-banner-date">${escapeHtml(fullDate)}${timeFormatted ? ' &middot; ' + escapeHtml(timeFormatted) : ''}</div>
+            </div>
+            <div class="countdown-pill">
+              <div class="countdown-value">${escapeHtml(countdownVal)}</div>
+              <div class="countdown-unit">${escapeHtml(countdownUnit)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        bannerSlot.innerHTML = '';
+      }
+
+      const listEl = document.getElementById('dates-list');
+      if (dates.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <p>No dates have been scheduled yet.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = dates.map((item) => {
+          const parsed = parseLocalDate(item.date);
+          const diff = parsed ? getDayDiff(parsed) : null;
+          const isPast = diff !== null && diff < 0;
+
+          let badgeHtml = '';
+          let metaHtml = '';
+          let relativeHtml = '';
+
+          if (parsed) {
+            const monthShort = MONTHS_SHORT[parsed.getMonth()];
+            const dayNum = parsed.getDate();
+            const yearNum = parsed.getFullYear();
+            const weekday = parsed.toLocaleDateString([], { weekday: 'long' });
+            const timeFormatted = formatTime(item.time);
+
+            badgeHtml = `
+              <div class="date-badge">
+                <div class="date-badge-month">${monthShort}</div>
+                <div class="date-badge-day">${dayNum}</div>
+                <div class="date-badge-year">${yearNum}</div>
+              </div>
+            `;
+            metaHtml = `${escapeHtml(weekday)}${timeFormatted ? ' &middot; ' + escapeHtml(timeFormatted) : ''}`;
+            relativeHtml = `<span class="relative-time">${escapeHtml(formatRelative(diff))}</span>`;
+          } else {
+            badgeHtml = `
+              <div class="date-badge is-tbd">
+                <div class="date-badge-day">TBD</div>
+              </div>
+            `;
+            metaHtml = 'Date to be announced';
+          }
+
+          const tags = Array.isArray(item.tags) ? item.tags : [];
+          const tagsHtml = tags.length
+            ? `<div class="tags-row">${tags.map((t) => {
+                const color = VALID_COLORS.has(t.color) ? t.color : 'gray';
+                return `<span class="tag tag-${color}"><span class="tag-dot"></span>${escapeHtml(t.text)}</span>`;
+              }).join('')}</div>`
+            : '';
+
+          const noteHtml = item.note && item.note.trim()
+            ? `<div class="date-note">${escapeHtml(item.note.trim())}</div>`
+            : '';
+
+          return `
+            <article class="date-card ${isPast ? 'is-past' : ''}">
+              ${badgeHtml}
+              <div class="date-body">
+                <div class="date-top-row">
+                  <h2 class="date-label">${escapeHtml(item.label || 'Untitled Event')}</h2>
+                  ${relativeHtml}
+                </div>
+                <div class="date-meta">${metaHtml}</div>
+                ${tagsHtml}
+                ${noteHtml}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      const updatedEl = document.getElementById('last-updated');
+      if (safeData.updatedAt) {
+        const dt = new Date(safeData.updatedAt);
+        if (!isNaN(dt.getTime())) {
+          updatedEl.textContent = `Last updated: ${dt.toLocaleString([], {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+          })}`;
+        } else {
+          updatedEl.textContent = '';
+        }
+      } else {
+        updatedEl.textContent = '';
+      }
+    }
+
+    function readLocalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function loadData() {
+      const localData = readLocalData();
+      let remoteData = null;
+
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          remoteData = await res.json();
+        }
+      } catch {
+        // Running via file:// or offline; fall back to localStorage / defaults
+      }
+
+      let chosen = DEFAULT_DATA;
+      if (remoteData && localData) {
+        const remoteTime = new Date(remoteData.updatedAt || 0).getTime();
+        const localTime = new Date(localData.updatedAt || 0).getTime();
+        chosen = localTime > remoteTime ? localData : remoteData;
+      } else if (remoteData) {
+        chosen = remoteData;
+      } else if (localData) {
+        chosen = localData;
+      }
+
+      render(chosen);
+    }
+
+    // Live-update instantly if admin.html saves changes in another tab
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY && event.newValue) {
+        try {
+          render(JSON.parse(event.newValue));
+        } catch {
+          // ignore malformed data
+        }
+      }
+    });
+
+    function sha256Fallback(ascii) {
+      function rightRotate(v, amt) { return (v >>> amt) | (v << (32 - amt)); }
+      const maxWord = Math.pow(2, 32);
+      const words = [];
+      const bytes = new TextEncoder().encode(ascii);
+      const bitLength = bytes.length * 8;
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      for (let i = 0; i < bytes.length; i++) words[i >> 2] |= bytes[i] << ((3 - (i % 4)) * 8);
+      words[bytes.length >> 2] |= 0x80 << ((3 - (bytes.length % 4)) * 8);
+      words[(((bytes.length + 8) >> 6) << 4) + 15] = bitLength;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = hash.slice(0, 8);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ (~e & hash[6]))
+            + k[i]
+            + (w[i] = i < 16 ? w[i] : (
+              w[i - 16]
+              + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      let result = '';
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j >= 0; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function hashPassword(password) {
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        } catch {
+          return sha256Fallback(password);
+        }
+      }
+      return sha256Fallback(password);
+    }
+
+    const adminLink = document.getElementById('admin-link');
+    const pwModal = document.getElementById('pw-modal');
+    const pwForm = document.getElementById('pw-form');
+    const pwInput = document.getElementById('pw-input');
+    const pwError = document.getElementById('pw-error');
+    const pwCancel = document.getElementById('pw-cancel');
+
+    function closePwModal() {
+      pwModal.classList.remove('is-open');
+      pwInput.value = '';
+      pwError.textContent = '';
+    }
+
+    adminLink.addEventListener('click', (e) => {
+      if (!currentPasswordHash) return;
+      if (sessionStorage.getItem(UNLOCK_SESSION_KEY) === currentPasswordHash) return;
+      e.preventDefault();
+      pwError.textContent = '';
+      pwInput.value = '';
+      pwModal.classList.add('is-open');
+      setTimeout(() => pwInput.focus(), 20);
+    });
+
+    pwCancel.addEventListener('click', closePwModal);
+    pwModal.addEventListener('click', (e) => {
+      if (e.target === pwModal) closePwModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && pwModal.classList.contains('is-open')) closePwModal();
+    });
+
+    pwForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const enteredHash = await hashPassword(pwInput.value);
+      if (enteredHash === currentPasswordHash) {
+        sessionStorage.setItem(UNLOCK_SESSION_KEY, currentPasswordHash);
+        window.location.href = 'admin.html';
+      } else {
+        pwError.textContent = 'Incorrect password. Please try again.';
+        pwInput.select();
+      }
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
