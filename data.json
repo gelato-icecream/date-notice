@@ -2,12 +2,12 @@
   "title": "Dates",
   "subtitle": "Upcoming schedule and status updates",
   "adminPasswordHash": "8e3330aeb5e96211f56a9521e80ab8b0a841921b73bc64131abee2701dff81eb",
-  "updatedAt": "2026-12-07T03:14:17.090Z",
+  "updatedAt": "2026-12-07T03:22:34.275Z",
   "dates": [
     {
       "id": "evt-1796612465523-yvs1",
       "label": "Christmas presents",
-      "date": "2026-12-30",
+      "date": "",
       "time": "",
       "note": "The starting date may vary (range: 27/12/2026 - 5/1/2027)",
       "tags": [],
