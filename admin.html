@@ -114,6 +114,7 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -630,9 +631,87 @@
       }
       .topbar-inner {
         padding: 12px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .brand {
+        justify-content: space-between;
+      }
+      .topbar-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .topbar-actions .status-pill {
+        grid-column: 1 / -1;
+        text-align: center;
+      }
+      .topbar-actions #save-btn {
+        grid-column: 1 / -1;
+      }
+      .container {
+        padding: 18px 12px 56px;
+        gap: 16px;
       }
       .panel {
-        padding: 18px 16px;
+        padding: 16px 14px;
+      }
+      .panel-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .panel-header button {
+        width: 100%;
+      }
+      .date-editor-card {
+        padding: 14px;
+      }
+      input[type="text"],
+      input[type="password"],
+      input[type="date"],
+      input[type="time"],
+      select {
+        font-size: 16px;
+        min-height: 44px;
+      }
+      button, .btn-link {
+        min-height: 42px;
+      }
+      .btn-sm {
+        min-height: 36px;
+        padding: 6px 12px;
+      }
+      .preset-btn {
+        min-height: 34px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+      }
+      .custom-tag-row {
+        flex-direction: column;
+      }
+      .custom-tag-row input,
+      .custom-tag-row select,
+      .custom-tag-row button {
+        width: 100%;
+        flex: none;
+        font-size: 16px;
+        min-height: 44px;
+      }
+      .action-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .action-row button {
+        width: 100%;
+      }
+      .lock-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .lock-actions button,
+      .lock-actions .btn-link {
+        width: 100%;
       }
     }
   </style>
@@ -874,6 +953,8 @@
         label: '',
         date: `${yyyy}-${mm}-${dd}`,
         time: '',
+        endDate: '',
+        endType: 'end',
         note: '',
         tags: [{ text: 'On Time', color: 'green' }]
       };
@@ -926,12 +1007,26 @@
                 <input type="text" data-field="label" data-idx="${idx}" value="${escapeHtml(item.label)}" placeholder="e.g. Gift Drop, Party Night" />
               </div>
               <div class="field">
-                <label>Date (leave blank for TBD)</label>
+                <label>Start Date (leave blank for TBD)</label>
                 <input type="date" data-field="date" data-idx="${idx}" value="${escapeHtml(item.date)}" />
               </div>
               <div class="field">
                 <label>Time (optional)</label>
                 <input type="time" data-field="time" data-idx="${idx}" value="${escapeHtml(item.time)}" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>End / Expiry Date (optional)</label>
+                <input type="date" data-field="endDate" data-idx="${idx}" value="${escapeHtml(item.endDate || '')}" />
+              </div>
+              <div class="field">
+                <label>End Date Label</label>
+                <select data-field="endType" data-idx="${idx}">
+                  <option value="end" ${item.endType !== 'expiry' ? 'selected' : ''}>End Date ("Ends...")</option>
+                  <option value="expiry" ${item.endType === 'expiry' ? 'selected' : ''}>Expiry Date ("Expires...")</option>
+                </select>
               </div>
             </div>
 
@@ -1160,8 +1255,8 @@
       saveLocal();
     });
 
-    // Delegated input handling inside date cards
-    datesContainer.addEventListener('input', (e) => {
+    // Delegated input & change handling inside date cards
+    function handleDateFieldUpdate(e) {
       const target = e.target;
       const field = target.dataset.field;
       if (!field) return;
@@ -1169,7 +1264,9 @@
       if (Number.isNaN(idx) || !state.dates[idx]) return;
       state.dates[idx][field] = target.value;
       saveLocal();
-    });
+    }
+    datesContainer.addEventListener('input', handleDateFieldUpdate);
+    datesContainer.addEventListener('change', handleDateFieldUpdate);
 
     // Enter key inside custom tag input
     datesContainer.addEventListener('keydown', (e) => {

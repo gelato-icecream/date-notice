@@ -108,6 +108,7 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.5;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -331,6 +332,41 @@
       margin-top: 3px;
     }
 
+    .date-end-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .date-end-meta.is-expired {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
+    [data-theme="dark"] .date-end-meta.is-expired {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .relative-time.is-active {
+      color: #059669;
+    }
+
+    [data-theme="dark"] .relative-time.is-active {
+      color: #34d399;
+    }
+
     .date-note {
       margin-top: 10px;
       font-size: 0.93rem;
@@ -539,13 +575,46 @@
       border-color: #4338ca;
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 600px) {
+      .theme-toggle {
+        top: 12px;
+        right: 12px;
+        padding: 8px 13px;
+        min-height: 38px;
+      }
       .container {
-        padding: 32px 16px 48px;
+        padding: 64px 14px 48px;
+      }
+      header {
+        margin-bottom: 24px;
+      }
+      .subtitle {
+        font-size: 0.96rem;
+      }
+      .next-banner {
+        padding: 18px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+      .next-banner-title {
+        font-size: 1.2rem;
+      }
+      .countdown-pill {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 10px 14px;
+      }
+      .countdown-unit {
+        margin-top: 0;
       }
       .date-card {
         flex-direction: column;
-        gap: 14px;
+        gap: 12px;
+        padding: 16px;
       }
       .date-badge {
         display: flex;
@@ -563,8 +632,33 @@
       .date-badge-year {
         padding: 0 10px 0 0;
       }
-      .next-banner {
-        padding: 20px;
+      .date-badge.is-tbd {
+        min-height: auto;
+        padding: 6px 12px;
+      }
+      .date-top-row {
+        flex-direction: column;
+        gap: 2px;
+      }
+      .date-label {
+        font-size: 1.08rem;
+      }
+      .modal-input {
+        font-size: 16px;
+        min-height: 44px;
+      }
+      .modal-btn {
+        min-height: 44px;
+        flex: 1;
+      }
+      footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 10px;
+      }
+      footer a {
+        padding: 8px 12px;
       }
     }
   </style>
@@ -689,16 +783,26 @@
       subtitleEl.textContent = subtitle;
       subtitleEl.style.display = subtitle ? 'block' : 'none';
 
-      // Find nearest upcoming event for the highlight banner
+      // Find nearest active or upcoming event for the highlight banner
       const upcoming = dates
-        .map((item) => ({ item, parsed: parseLocalDate(item.date) }))
-        .filter((x) => x.parsed && getDayDiff(x.parsed) >= 0)
-        .sort((a, b) => a.parsed - b.parsed);
+        .map((item) => {
+          const parsed = parseLocalDate(item.date);
+          const endParsed = parseLocalDate(item.endDate);
+          const diff = parsed ? getDayDiff(parsed) : null;
+          const endDiff = endParsed ? getDayDiff(endParsed) : null;
+          const isActive = parsed && diff <= 0 && endParsed && endDiff >= 0;
+          const isUpcoming = parsed && diff >= 0;
+          return { item, parsed, endParsed, diff, endDiff, isActive, isUpcoming };
+        })
+        .filter((x) => x.isActive || x.isUpcoming)
+        .sort((a, b) => {
+          if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+          return a.parsed - b.parsed;
+        });
 
       const bannerSlot = document.getElementById('next-banner-slot');
       if (upcoming.length > 0) {
         const next = upcoming[0];
-        const diff = getDayDiff(next.parsed);
         const fullDate = next.parsed.toLocaleDateString([], {
           weekday: 'long',
           year: 'numeric',
@@ -706,15 +810,32 @@
           day: 'numeric'
         });
         const timeFormatted = formatTime(next.item.time);
-        const countdownVal = diff === 0 ? 'Today' : diff === 1 ? '1' : String(diff);
-        const countdownUnit = diff === 0 ? 'Happening now' : diff === 1 ? 'Day left' : 'Days left';
+        const endVerb = next.item.endType === 'expiry' ? 'Expires' : 'Ends';
+        const endDateStr = next.endParsed
+          ? next.endParsed.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })
+          : '';
+
+        let bannerHeading = 'Next Upcoming Date';
+        let countdownVal = next.diff === 0 ? 'Today' : next.diff === 1 ? '1' : String(next.diff);
+        let countdownUnit = next.diff === 0 ? 'Happening now' : next.diff === 1 ? 'Day left' : 'Days left';
+
+        if (next.isActive) {
+          bannerHeading = 'Active Now';
+          if (next.endDiff === 0) {
+            countdownVal = 'Today';
+            countdownUnit = `${endVerb} today`;
+          } else {
+            countdownVal = String(next.endDiff);
+            countdownUnit = `${endVerb} in ${next.endDiff === 1 ? 'day' : 'days'}`;
+          }
+        }
 
         bannerSlot.innerHTML = `
           <div class="next-banner">
             <div>
-              <div class="next-banner-label">Next Upcoming Date</div>
+              <div class="next-banner-label">${escapeHtml(bannerHeading)}</div>
               <div class="next-banner-title">${escapeHtml(next.item.label || 'Upcoming Event')}</div>
-              <div class="next-banner-date">${escapeHtml(fullDate)}${timeFormatted ? ' &middot; ' + escapeHtml(timeFormatted) : ''}</div>
+              <div class="next-banner-date">${escapeHtml(fullDate)}${timeFormatted ? ' &middot; ' + escapeHtml(timeFormatted) : ''}${endDateStr ? ` &middot; ${escapeHtml(endVerb)} ${escapeHtml(endDateStr)}` : ''}</div>
             </div>
             <div class="countdown-pill">
               <div class="countdown-value">${escapeHtml(countdownVal)}</div>
@@ -736,8 +857,16 @@
       } else {
         listEl.innerHTML = dates.map((item) => {
           const parsed = parseLocalDate(item.date);
+          const endParsed = parseLocalDate(item.endDate);
           const diff = parsed ? getDayDiff(parsed) : null;
-          const isPast = diff !== null && diff < 0;
+          const endDiff = endParsed ? getDayDiff(endParsed) : null;
+          const isExpiry = item.endType === 'expiry';
+          const endVerb = isExpiry ? 'Expires' : 'Ends';
+          const endedVerb = isExpiry ? 'Expired' : 'Ended';
+
+          const isActive = parsed && diff <= 0 && endParsed && endDiff >= 0;
+          const isExpired = endParsed && endDiff < 0;
+          const isPast = endParsed ? isExpired : (diff !== null && diff < 0);
 
           let badgeHtml = '';
           let metaHtml = '';
@@ -758,7 +887,16 @@
               </div>
             `;
             metaHtml = `${escapeHtml(weekday)}${timeFormatted ? ' &middot; ' + escapeHtml(timeFormatted) : ''}`;
-            relativeHtml = `<span class="relative-time">${escapeHtml(formatRelative(diff))}</span>`;
+
+            if (isActive) {
+              const endRel = endDiff === 0 ? `${endVerb} today` : endDiff === 1 ? `${endVerb} tomorrow` : `${endVerb} in ${endDiff} days`;
+              relativeHtml = `<span class="relative-time is-active">Active &middot; ${escapeHtml(endRel)}</span>`;
+            } else if (isExpired) {
+              const expRel = endDiff === -1 ? `${endedVerb} yesterday` : `${endedVerb} ${Math.abs(endDiff)} days ago`;
+              relativeHtml = `<span class="relative-time">${escapeHtml(expRel)}</span>`;
+            } else {
+              relativeHtml = `<span class="relative-time">${escapeHtml(formatRelative(diff))}</span>`;
+            }
           } else {
             badgeHtml = `
               <div class="date-badge is-tbd">
@@ -766,6 +904,23 @@
               </div>
             `;
             metaHtml = 'Date to be announced';
+            if (endParsed) {
+              const relText = isExpired
+                ? (endDiff === -1 ? `${endedVerb} yesterday` : `${endedVerb} ${Math.abs(endDiff)} days ago`)
+                : (endDiff === 0 ? `${endVerb} today` : endDiff === 1 ? `${endVerb} tomorrow` : `${endVerb} in ${endDiff} days`);
+              relativeHtml = `<span class="relative-time">${escapeHtml(relText)}</span>`;
+            }
+          }
+
+          let endMetaHtml = '';
+          if (endParsed) {
+            const endFull = endParsed.toLocaleDateString([], {
+              weekday: 'short',
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric'
+            });
+            endMetaHtml = `<div class="date-end-meta ${isExpired ? 'is-expired' : ''}">${escapeHtml(isExpired ? endedVerb : endVerb)}: ${escapeHtml(endFull)}</div>`;
           }
 
           const tags = Array.isArray(item.tags) ? item.tags : [];
@@ -789,6 +944,7 @@
                   ${relativeHtml}
                 </div>
                 <div class="date-meta">${metaHtml}</div>
+                ${endMetaHtml}
                 ${tagsHtml}
                 ${noteHtml}
               </div>
